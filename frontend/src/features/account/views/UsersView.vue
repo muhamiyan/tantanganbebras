@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Badge, Button, Spinner } from 'frappe-ui'
@@ -25,9 +25,7 @@ const store = useAccountStore()
 const auth = useAuthStore()
 const { t } = useI18n()
 
-const initialLoaded = ref(false)
-
-const gateReady = computed(() => auth.checked && initialLoaded.value)
+const gateReady = ref(false)
 
 const empty = computed(
   () => !store.loading && store.items.length === 0,
@@ -42,12 +40,13 @@ const { search, perPage, reload: refresh, goToPage } = useListControls({
   setPage: (page) => {
     store.page = page
   },
-  fetch: (query) =>
-    store.fetchUsers({
+  fetch: (query) => {
+    return store.fetchUsers({
       search: query.search,
       page: store.page,
       perPage: query.perPage,
-    }),
+    })
+  },
 })
 
 const editOpen = ref(false)
@@ -65,7 +64,7 @@ function openCreate() {
 
 onMounted(async () => {
   await refresh()
-  initialLoaded.value = true
+  gateReady.value = true
 })
 </script>
 

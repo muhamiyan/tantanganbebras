@@ -11,14 +11,14 @@ from app.account.repositories import (
     ApiKeyRepository,
     UserPreferenceRepository,
 )
-from app.auth.models import MEMBER_ROLE, Role, User
+from app.auth.models import MEMBER_ROLE, TEACHER_ROLE, Role, User
 from app.auth.repositories import RoleRepository, UserRepository
 from app.auth.services import AuthService
 from app.infra.audit import log as audit_log
 from framework.base import ServiceBase
 from framework.exceptions import Conflict, InvalidOperation, NotFound
 
-BUILTIN_ROLES = {MEMBER_ROLE}
+BUILTIN_ROLES = {MEMBER_ROLE, TEACHER_ROLE}
 
 
 class AccountService(ServiceBase[AccountRepository]):
@@ -48,6 +48,12 @@ class AccountService(ServiceBase[AccountRepository]):
         if user is None:
             raise NotFound("user_not_found")
         return user
+
+    def delete_user(self, user_id: str, *, actor_id: str) -> None:
+        user = self.get_user(user_id)
+        self._repo.delete(user)
+        audit_log("user_admin_deleted", user_id=actor_id, resource=f"users/{user_id}")
+        self._commit()
 
     def update_user(self, user_id: str, dto: UserUpdateIn, *, actor_id: str) -> User:
         user = self._repo.get_user(user_id)

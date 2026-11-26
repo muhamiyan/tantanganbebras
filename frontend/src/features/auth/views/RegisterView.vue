@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Button, ErrorMessage, FormControl, Spinner, toast } from 'frappe-ui'
 
 import { useAuthStore } from '../store'
-import { isPasswordValid } from '../validation'
+import { isPasswordValid, isUsernameValid } from '../validation'
 import BrandLogo from '@/shared/components/BrandLogo.vue'
 import PasswordRules from '@/shared/components/PasswordRules.vue'
 import { brand } from '@/shared/brand'
@@ -28,12 +28,18 @@ onMounted(async () => {
 })
 
 const passwordValid = computed(() => isPasswordValid(password.value))
+const usernameError = computed(() =>
+  username.value.trim() && !isUsernameValid(username.value)
+    ? t('auth.usernameRules.noSpaces')
+    : '',
+)
 
 const disabled = computed(
   () =>
     submitting.value ||
     !fullName.value.trim() ||
     !username.value.trim() ||
+    !!usernameError.value ||
     !email.value.trim() ||
     !passwordValid.value,
 )
@@ -49,11 +55,7 @@ async function onSubmit() {
   })
   submitting.value = false
   if (ok) {
-    toast.success(
-      t('auth.register.created', {
-        name: auth.user?.fullName ?? auth.user?.email ?? '',
-      }),
-    )
+    toast.success(t('auth.register.created', { name: auth.user?.fullName ?? auth.user?.email }))
     await router.replace('/')
   }
 }
@@ -85,22 +87,23 @@ async function onSubmit() {
 
         <FormControl
           v-model="fullName"
-          :label="t('field.fullName')"
+          :label="t('auth.register.fullName')"
           placeholder="Abdullah"
           autocomplete="name"
           required
         />
         <FormControl
           v-model="username"
-          :label="t('field.username')"
+          :label="t('auth.field.username')"
           placeholder="abdulah"
           autocomplete="username"
+          :error="usernameError"
           required
         />
         <FormControl
           v-model="email"
           type="email"
-          :label="t('field.email')"
+          :label="t('auth.field.email')"
           placeholder="abdulah@example.com"
           autocomplete="email"
           required
@@ -108,7 +111,7 @@ async function onSubmit() {
         <FormControl
           v-model="password"
           type="password"
-          :label="t('field.password')"
+          :label="t('auth.field.password')"
           placeholder="••••••••"
           autocomplete="new-password"
           required

@@ -9,6 +9,7 @@ import {
   visibleNavItems,
   type MenuPreference,
   type NavItem,
+  type NavRoleFlags,
 } from './navigation'
 
 const ENDPOINT = '/account/menu-preferences'
@@ -31,8 +32,17 @@ export const useMenuStore = defineStore('menu', () => {
 
   const auth = useAuthStore()
   const isAdmin = computed(() => auth.user?.appRole === 'admin')
+  const flags = computed<NavRoleFlags>(() => ({
+    staff: auth.isStaff && auth.classification !== 'none',
+    student: auth.isStudent,
+    admin: auth.isAdmin,
+    teacher: auth.isTeacher,
+  }))
   const visibleForRole = (items: NavItem[]) =>
-    items.filter((item) => !item.requireAdmin || isAdmin.value)
+    items.filter((item) => {
+      if (item.requireAdmin && !isAdmin.value) return false
+      return !item.roles || item.roles.some((role) => flags.value[role])
+    })
 
   const allItems = computed(() => visibleForRole(orderedNavItems(order.value)))
   const items = computed(() =>

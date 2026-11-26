@@ -1,11 +1,21 @@
 import type { RouteDestination } from 'frappe-ui'
 
+export type NavRole = 'staff' | 'student' | 'admin' | 'teacher'
+
+export interface NavRoleFlags {
+  staff: boolean
+  student: boolean
+  admin: boolean
+  teacher: boolean
+}
+
 export interface NavItem {
   key: string
   labelKey: string
   mobileLabelKey?: string
   icon: string
   route: RouteDestination
+  roles?: NavRole[]
   requireAdmin?: boolean
   mobile?: boolean
 }
@@ -18,10 +28,66 @@ export interface MenuPreference {
 const NAV_ITEMS: NavItem[] = [
   {
     key: 'Dashboard',
-    labelKey: 'nav.dashboard',
+    labelKey: 'nav.home',
     mobileLabelKey: 'nav.home',
     icon: 'lucide-house',
     route: { name: 'Dashboard' },
+  },
+  {
+    key: 'PracticeList',
+    labelKey: 'nav.practice',
+    icon: 'lucide-clipboard-list',
+    route: { name: 'PracticeList' },
+    roles: ['student'],
+  },
+  {
+    key: 'EventStudentList',
+    labelKey: 'nav.events',
+    icon: 'lucide-calendar',
+    route: { name: 'EventStudentList' },
+    roles: ['student'],
+  },
+  {
+    key: 'QuestionList',
+    labelKey: 'nav.questionBank',
+    icon: 'lucide-library',
+    route: { name: 'QuestionList' },
+    roles: ['staff'],
+  },
+  {
+    key: 'EventList',
+    labelKey: 'nav.event',
+    icon: 'lucide-calendar',
+    route: { name: 'EventList' },
+    roles: ['staff'],
+  },
+  {
+    key: 'Schools',
+    labelKey: 'nav.schools',
+    icon: 'lucide-school',
+    route: { name: 'Schools' },
+    roles: ['admin'],
+  },
+  {
+    key: 'StudentList',
+    labelKey: 'nav.students',
+    icon: 'lucide-users',
+    route: { name: 'StudentList' },
+    roles: ['staff', 'teacher'],
+  },
+  {
+    key: 'PracticeAdminList',
+    labelKey: 'nav.practiceReview',
+    icon: 'lucide-clipboard-check',
+    route: { name: 'PracticeAdminList' },
+    roles: ['staff', 'teacher'],
+  },
+  {
+    key: 'TodosList',
+    labelKey: 'nav.todo',
+    icon: 'lucide-list-todo',
+    route: { name: 'TodosList' },
+    roles: ['staff'],
   },
   {
     key: 'Users',
@@ -29,6 +95,13 @@ const NAV_ITEMS: NavItem[] = [
     icon: 'lucide-users',
     route: { name: 'Users' },
     requireAdmin: true,
+  },
+  {
+    key: 'Backup',
+    labelKey: 'nav.backup',
+    icon: 'lucide-database',
+    route: { name: 'Backup' },
+    roles: ['admin'],
   },
 ]
 

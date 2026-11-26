@@ -64,6 +64,16 @@ def get_user(user_id: str):
     return ok(UserAdminOut.from_user(user).to_dict())
 
 
+@bp.delete("/users/<user_id>")
+@login_required
+def delete_user(user_id: str):
+    if denied := require_role("admin"):
+        return denied
+
+    AccountService().delete_user(user_id, actor_id=current_user.id)
+    return no_content()
+
+
 @bp.patch("/users/<user_id>")
 @login_required
 def update_user(user_id: str):

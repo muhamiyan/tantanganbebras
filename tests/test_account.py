@@ -215,6 +215,7 @@ def test_promoted_user_gains_admin_access(admin, app):
     assert newcomer.get("/api/v1/account/users").status_code == 200
 
 
+
 def create_user_payload(**overrides):
     payload = {
         "email": "fresh@example.com",
@@ -271,6 +272,7 @@ def test_create_user_rejects_duplicate_email(admin):
     assert response.get_json() == {"message": "email_already_registered"}
 
 
+
 def test_create_user_rejects_duplicate_username(admin):
     admin.post("/api/v1/account/users", json=create_user_payload())
 
@@ -281,9 +283,30 @@ def test_create_user_rejects_duplicate_username(admin):
     assert response.get_json() == {"message": "username_taken"}
 
 
+def test_create_user_rejects_username_with_spaces(admin):
+    response = admin.post(
+        "/api/v1/account/users",
+        json=create_user_payload(username="fresh user"),
+    )
+    assert response.status_code == 400
+    assert response.get_json() == {"message": "username_invalid_username"}
+
+
 def test_create_user_rejects_weak_password(admin):
     response = admin.post(
         "/api/v1/account/users", json=create_user_payload(password="password")
     )
     assert response.status_code == 400
     assert response.get_json() == {"message": "password_password_must_contain_uppercase"}
+
+def test_delete_user(admin):
+    created = admin.post(
+        "/api/v1/account/users",
+        json=create_user_payload(
+            email="gone@example.com", username="goneuser", fullName="Gone"
+        ),
+    ).get_json()
+    response = admin.delete(f"/api/v1/account/users/{created['id']}")
+    assert response.status_code == 204
+    assert admin.get(f"/api/v1/account/users/{created['id']}").status_code == 404
+

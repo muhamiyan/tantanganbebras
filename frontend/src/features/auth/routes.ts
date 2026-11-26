@@ -21,4 +21,14 @@ export const authRoutes: RouteRecordRaw[] = [
       description: 'Create an account to get started.',
     },
   },
+  {
+    path: '/student-login',
+    name: 'StudentLogin',
+    component: () => import('./views/StudentLoginView.vue'),
+    meta: {
+      guestOnly: true,
+      title: 'Student Sign in',
+      description: 'Sign in with your student account.',
+    },
+  },
 ]

@@ -11,6 +11,7 @@ import {
 } from 'frappe-ui'
 
 import { useAuthStore } from '@/features/auth/store'
+import { openCatalog } from '@/app/tour/store'
 import ForbiddenDialog from '@/shared/components/ForbiddenDialog.vue'
 import BrandLogo from '@/shared/components/BrandLogo.vue'
 import MobileBottomNav from '@/shared/shell/MobileBottomNav.vue'
@@ -19,6 +20,7 @@ import ShellSidebar from '@/shared/shell/ShellSidebar.vue'
 import type { ShellNavItem } from '@/shared/shell/types'
 import { useMediaQuery } from '@/shared/composables/useMediaQuery'
 import { brand } from '@/shared/brand'
+import { useFocusMode } from './focus-mode'
 import { useMenuStore } from './menuStore'
 import { mobileNavItems } from './navigation'
 import ThemeSwitcher from './ThemeSwitcher.vue'
@@ -48,6 +50,8 @@ const isDesktop = useMediaQuery('(min-width: 640px)')
 const displayName = computed(() => auth.user?.fullName || auth.user?.email || '')
 
 const sidebarCollapsed = ref(false)
+const { active: focusMode } = useFocusMode()
+
 const settingsOpen = ref(false)
 const settingsTab = ref('profile')
 
@@ -66,6 +70,7 @@ const headerMenu = computed(() => [
       },
     ],
   },
+  { label: t('tour.menu'), icon: 'lucide-compass', onClick: openCatalog },
   {
     label: t('menu.settings'),
     icon: 'lucide-settings',
@@ -107,12 +112,14 @@ async function onLogout() {
   <DesktopShell v-else-if="isDesktop" :scroll="route.meta.scroll !== false">
     <template #sidebar>
       <ShellSidebar
+        v-if="!focusMode"
         v-model:collapsed="sidebarCollapsed"
         :items="menuItems"
         :section-label="t('menu.section')"
       >
         <template #header>
           <SidebarHeader
+            data-tour="student-guide-menu"
             :title="brand.name"
             :subtitle="displayName"
             :menu-items="headerMenu"
@@ -138,21 +145,25 @@ async function onLogout() {
     <router-view />
 
     <template #nav>
-      <MobileBottomNav :items="tabItems">
-        <MobileNavItem
-          :label="t('settings.profile.title')"
-          :active="settingsOpen"
-          @click="openSettings('profile')"
-        >
-          <template #default="{ active }">
-            <Avatar
-              :label="displayName"
-              size="md"
-              shape="circle"
-              :class="active ? 'ring-2 ring-outline-gray-4' : ''"
-            />
-          </template>
-        </MobileNavItem>
+      <MobileBottomNav v-if="!focusMode" :items="tabItems">
+        <!-- Wrapped so the tour can spotlight the avatar: MobileNavItem renders
+             two root nodes, so a data-tour attr on it would not fall through. -->
+        <div data-tour="student-guide-menu">
+          <MobileNavItem
+            :label="t('settings.profile.title')"
+            :active="settingsOpen"
+            @click="openSettings('profile')"
+          >
+            <template #default="{ active }">
+              <Avatar
+                :label="displayName"
+                size="md"
+                shape="circle"
+                :class="active ? 'ring-2 ring-outline-gray-4' : ''"
+              />
+            </template>
+          </MobileNavItem>
+        </div>
       </MobileBottomNav>
     </template>
   </MobileShell>
