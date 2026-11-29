@@ -16,6 +16,7 @@ import { backupRoutes } from '@/features/backup/routes'
 import { dashboardRoutes } from '@/features/dashboard/routes'
 import { eventRoutes } from '@/features/event/routes'
 import { eventStudentRoutes } from '@/features/event-student/routes'
+import { insightsRoutes } from '@/features/insights/routes'
 import { onboardingRoutes } from '@/features/onboarding/routes'
 import { practiceRoutes } from '@/features/practice/routes'
 import { schoolRoutes } from '@/features/school/routes'
@@ -44,6 +45,7 @@ const routes: RouteRecordRaw[] = [
       ...eventStudentRoutes,
       ...todosRoutes,
       ...schoolRoutes,
+      ...insightsRoutes,
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/' },

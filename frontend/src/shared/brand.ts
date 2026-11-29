@@ -153,14 +153,6 @@ export function logoBackdropClass(tone: LogoTone): string {
   return 'bg-surface-gray-2'
 }
 
-export function setBrandMeta(meta: BrandMeta) {
-  brand.name = meta.name
-  brand.tagline = meta.tagline
-  brand.description = meta.description
-  brand.siteUrl = meta.siteUrl
-  window.dispatchEvent(new Event('brand:updated'))
-}
-
 /**
  * Logo URL that falls back to empty when the image fails to load, plus the
  * detected tone so surfaces can choose a contrasting backdrop.

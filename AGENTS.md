@@ -203,6 +203,13 @@ Tidak ada CLI generator di project ini (berbeda dengan root `cells`).
 | GET | /api/v1/practice | List all practices (staff; teachers own-school only, paginated) |
 | GET | /api/v1/practice/settings | Practice settings — min questions (staff) |
 | PUT | /api/v1/practice/settings | Update min questions (admin, audited) |
+| POST | /api/v1/insights/interactions | Ingest question-interaction telemetry (session, batch, upsert per attempt+question) |
+| GET | /api/v1/insights/questions | Per-question analytics (staff+teacher, paginated; teachers own-school) |
+| GET | /api/v1/insights/questions/:name | Per-question analytics detail (staff+teacher; teachers own-school) |
+| GET | /api/v1/insights/events | Per-event analytics (staff+teacher/admin, paginated; teachers own-school) |
+| GET | /api/v1/insights/events/:name | Per-event analytics detail — per-question breakdown + fatigue (staff+teacher/admin; teachers own-school) |
+| GET | /api/v1/insights/students | Per-student analytics (staff+teacher/admin, paginated; teachers own-school; students never) |
+| GET | /api/v1/insights/students/:userId | Per-student analytics detail — trend + struggling questions (staff+teacher/admin; teachers own-school) |
 | GET | /api/v1/event | List events (staff, paginated) |
 | POST | /api/v1/event | Create event (staff) |
 | GET | /api/v1/event/:name | Fetch one event + questions (staff) |
@@ -354,7 +361,7 @@ dianggap setara:
 | | `User.app_role` | `Role` + `user_roles` (tabel `roles`) |
 |---|---|---|
 | Dimensi | **Tier akses (pangkat)** — biner, menentukan pintu/manajemen mana yang boleh | **Peran fungsional DI DALAM sebuah tier** — many-to-many; himpunan roles boleh berbeda antar app_role |
-| Nilai | Hanya `"user"` atau `"admin"` — `VALID_APP_ROLES` di `app/account/dto.py`. `admin` = **tier tertinggi** (manajemen sistem), `user` = tier dasar | Nama bebas (unique, ≤64 char), seeded `Member` + `Teacher` (`MEMBER_ROLE`/`TEACHER_ROLE`). Contoh: `app_role="user"` + role `Owner` = owner di tier `user` |
+| Nilai | Hanya `"user"` atau `"admin"` — `VALID_APP_ROLES` di `app/account/dto.py`. `admin` = **tier tertinggi** (manajemen sistem), `user` = tier dasar | Nama bebas (unique, ≤64 char), seeded `Member` + `Teacher` + `Insights` (`MEMBER_ROLE`/`TEACHER_ROLE`/`INSIGHTS_ROLE`). Contoh: `app_role="user"` + role `Owner` = owner di tier `user` |
 | Assignment | Kolom langsung di `users` | `PATCH /api/v1/account/users/:id` dengan `roleNames: [...]` → relasi `user_roles` |
 | Gate | **`require_role()` / `require_owner_or_role()`** (`framework/auth/helpers.py`) — baca `app_role` **saja**, return `None` / response tuple | **`User.has_role(name)`** (`app/auth/models.py`) — baca tabel `roles` via `user_roles`, return bool |
 
@@ -364,8 +371,9 @@ Aturan keras:
   `app_role` baru hanya lewat `VALID_APP_ROLES` + keputusan eksplisit.
 - **Belum ada validasi pasangan** `(app_role, role)` di code — `roleNames`
   bebas di-assign ke app_role mana pun.
-- `BUILTIN_ROLES` (`Member`, `Teacher`) dilindungi dari hapus; role lain CRUD via
-  `/api/v1/account/roles` (admin).
+- `BUILTIN_ROLES` (`Member`, `Teacher`, `Insights`) dilindungi dari hapus dan
+  rename; role lain CRUD via `/api/v1/account/roles` (admin). Akses baca
+  `/api/v1/insights/*` mensyaratkan role `Insights` untuk semua non-admin.
 
 Dua gate, dua kontrak — jangan tertukar:
 

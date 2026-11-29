@@ -175,6 +175,17 @@ def test_update_role(admin):
     assert response.get_json()["name"] == "Temp2"
 
 
+def test_rename_builtin_role_is_rejected(admin):
+    roles = admin.get("/api/v1/account/roles").get_json()["items"]
+    insights_role = next(role for role in roles if role["name"] == "Insights")
+
+    response = admin.patch(
+        f"/api/v1/account/roles/{insights_role['id']}", json={"name": "Insights2"}
+    )
+    assert response.status_code == 422
+    assert response.get_json() == {"message": "cannot_update_builtin_role"}
+
+
 def test_delete_builtin_role_is_rejected(admin):
     roles = admin.get("/api/v1/account/roles").get_json()["items"]
     member_role = next(role for role in roles if role["name"] == "Member")
