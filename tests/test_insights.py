@@ -682,7 +682,6 @@ def test_insights_multi_label_flags(app, admin):
 def test_insights_event_analytics(app, admin):
     from datetime import UTC, datetime, timedelta
 
-    from app.auth.models import User
     from app.event.models import (
         Event,
         EventAttempt,
@@ -693,12 +692,14 @@ def test_insights_event_analytics(app, admin):
     from app.insights.models import QuestionInteraction
     from app.insights.services import InsightsService
     from app.question.models import Question
+    from app.student.models import Student
     from framework.extensions import db
 
     _make_questions(admin)
+    _student(app)  # real student owns the attempts (no staff test-mode)
     with app.app_context():
         question = db.session.query(Question).first()
-        user = db.session.query(User).filter_by(app_role="admin").first()
+        user = db.session.query(Student).filter_by(school_id=TEST_SCHOOL_ID).first().user
         now = datetime.now(UTC)
         db.session.add(
             Event(

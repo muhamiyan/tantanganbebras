@@ -252,20 +252,25 @@ class InteractionRepository(RepositoryBase[QuestionInteraction]):
     # --- event-level aggregation -----------------------------------------
 
     def scoped_event_names(self, school_id: str | None = None) -> set[str]:
-        """Event names that have at least one attempt (optionally school-scoped)."""
-        query = db.session.query(EventAttempt.event_id).distinct()
+        """Event names that have at least one *student* attempt (optionally school-scoped)."""
+        query = (
+            db.session.query(EventAttempt.event_id)
+            .join(Student, Student.user_id == EventAttempt.student_id)
+            .filter(Student.school_id.isnot(None))
+            .distinct()
+        )
         if school_id is not None:
-            query = query.join(Student, Student.user_id == EventAttempt.student_id).filter(
-                Student.school_id == school_id
-            )
+            query = query.filter(Student.school_id == school_id)
         return {row[0] for row in query}
 
     def event_attempts(self, event_name: str, school_id: str | None = None):
-        query = db.session.query(EventAttempt).filter(EventAttempt.event_id == event_name)
+        query = (
+            db.session.query(EventAttempt)
+            .join(Student, Student.user_id == EventAttempt.student_id)
+            .filter(EventAttempt.event_id == event_name, Student.school_id.isnot(None))
+        )
         if school_id is not None:
-            query = query.join(Student, Student.user_id == EventAttempt.student_id).filter(
-                Student.school_id == school_id
-            )
+            query = query.filter(Student.school_id == school_id)
         return query.all()
 
     def event_answer_stats(self, attempt_names: list[str]) -> tuple[int, int]:

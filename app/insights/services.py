@@ -11,10 +11,10 @@ from statistics import mean
 from sqlalchemy import func
 
 from app.auth.models import User
-from app.event.models import Event, EventAttempt
+from app.event.models import Event, EventAttempt, EventAttemptQuestion
 from app.insights.models import QuestionInteraction
 from app.insights.repositories import InteractionRepository
-from app.practice.models import Practice
+from app.practice.models import Practice, PracticeQuestion
 from app.question.models import Question
 from app.student.models import Student
 from framework.base import ServiceBase
@@ -97,6 +97,23 @@ class InsightsService(ServiceBase[InteractionRepository]):
         if question_ids - found:
             raise ValidationFailed("question_not_found")
 
+        if dto.kind == "practice":
+            sheet_questions = {
+                qid
+                for (qid,) in db.session.query(PracticeQuestion.question_id).filter(
+                    PracticeQuestion.practice_id == dto.attempt
+                )
+            }
+        else:
+            sheet_questions = {
+                qid
+                for (qid,) in db.session.query(EventAttemptQuestion.question_id).filter(
+                    EventAttemptQuestion.event_attempt_id == dto.attempt
+                )
+            }
+        if question_ids - sheet_questions:
+            raise ValidationFailed("question_not_in_attempt")
+
         student = db.session.get(Student, actor_id)
         school_id = student.school_id if student is not None else None
 
@@ -147,14 +164,19 @@ class InsightsService(ServiceBase[InteractionRepository]):
             base = base.filter(Question.difficulty_level == difficulty_level)
 
         if sort == "attempts":
-            counts = (
+            counts_query = (
                 db.session.query(
                     QuestionInteraction.question_id,
                     func.count(QuestionInteraction.id).label("cnt"),
                 )
+                .filter(
+                    QuestionInteraction.school_id == scope_school_id
+                    if scope_school_id is not None
+                    else QuestionInteraction.school_id.isnot(None)
+                )
                 .group_by(QuestionInteraction.question_id)
-                .subquery()
             )
+            counts = counts_query.subquery()
             base = base.outerjoin(counts, counts.c.question_id == Question.name).order_by(
                 func.coalesce(counts.c.cnt, 0).desc(), Question.name.asc()
             )
@@ -711,9 +733,10 @@ class InsightsService(ServiceBase[InteractionRepository]):
 
         rows: list[dict] = []
         for question in questions:
+            question_rows = by_question.get(question.name, [])
             row = self._metrics(
                 question,
-                by_question.get(question.name, []),
+                question_rows,
                 correctness.get(question.name),
                 correct_map.get(question.name, ""),
                 dropoff.get(question.name, 0),
@@ -722,6 +745,10 @@ class InsightsService(ServiceBase[InteractionRepository]):
             )
             words = _word_count(question)
             row["wordCount"] = words
+            scroll_vals = [
+                r.max_scroll_pct for r in question_rows if r.max_scroll_pct is not None
+            ]
+            row["avgScrollPct"] = round(mean(scroll_vals)) if scroll_vals else None
             avg_dwell = row.get("avgDwellMs")
             row["avgDwellPer100Words"] = (
                 round(avg_dwell * 100 / words) if avg_dwell is not None and words else None

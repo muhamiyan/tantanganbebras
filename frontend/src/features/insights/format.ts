@@ -12,8 +12,3 @@ export function fmtPctValue(value: number | null | undefined): string {
   if (value === null || value === undefined) return '—'
   return i18n.global.t('insights.percent', { n: value })
 }
-
-export function fmtRatio(ratio: number | null | undefined): string {
-  if (ratio === null || ratio === undefined) return '—'
-  return fmtPctValue(Math.round(ratio * 100))
-}

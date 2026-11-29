@@ -132,6 +132,27 @@ onMounted(async () => {
           </div>
         </div>
 
+        <div
+          v-if="data.firstHalfAccuracyPct != null || data.secondHalfAccuracyPct != null"
+          class="rounded-6 border border-outline-gray-1 bg-surface-elevation-2 p-4"
+        >
+          <h3 class="text-base-medium text-ink-gray-8">{{ t('insights.trendTitle') }}</h3>
+          <div class="mt-2 grid grid-cols-2 gap-3">
+            <div>
+              <p class="text-p-xs text-ink-gray-5">{{ t('insights.firstHalf') }}</p>
+              <p class="text-xl-semibold text-ink-gray-8">
+                {{ fmtPctValue(data.firstHalfAccuracyPct) }}
+              </p>
+            </div>
+            <div>
+              <p class="text-p-xs text-ink-gray-5">{{ t('insights.secondHalf') }}</p>
+              <p class="text-xl-semibold text-ink-gray-8">
+                {{ fmtPctValue(data.secondHalfAccuracyPct) }}
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div class="rounded-6 border border-outline-gray-1 bg-surface-elevation-2 p-4">
           <h3 class="text-base-medium text-ink-gray-8">{{ t('insights.strugglingTitle') }}</h3>
           <p class="mt-1 text-p-xs text-ink-gray-5">{{ t('insights.strugglingBody') }}</p>
