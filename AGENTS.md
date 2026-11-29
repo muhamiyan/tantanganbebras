@@ -618,9 +618,6 @@ Ini gotcha paling sering terlewat.
 Fork (`tantanganbebras` / `labba` / `tenancy`) adalah worktree terpisah dari
 repo ini — perubahan master mengalir ke fork saat mereka merge `master`.
 
-- Aturan generik merge master→fork + peta resolusi konflik + security
-  invariants: **`docs/forking.md`**. Skeleton `FORK.md` per fork:
-  `docs/FORK.template.md`.
 - **Stash protocol** untuk fork yang sengaja belum commit WIP sebelum merge:
   `git stash push --include-untracked` sebelum `git merge master`, lalu
   `git stash pop` SETELAH verifikasi hijau — konflik pop diselesaikan aditif
